@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="VICE Commodore 64 emulator running in the browser via WebAssembly. Receives disk and PRG files from the CBM Disk Editor." />
+  <title>C64 VICE — browser emulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main>
+    <header>
+      <h1>C64 VICE</h1>
+      <p class="tagline">VICE running in your browser via EmulatorJS. Drop a <code>.prg</code> or <code>.d64</code>, or send one from <a href="https://d64.sannic.nl/">the CBM Disk Editor</a>.</p>
+    </header>
+    <section id="stage">
+      <div id="emulator-frame">
+        <div id="game"></div>
+        <div id="placeholder">
+          <p>No disk loaded yet.</p>
+          <p><label class="file-pick">Pick a file…<input type="file" id="local-file" accept=".d64,.d71,.d81,.prg,.t64,.tap,.crt"></label></p>
+          <p class="hint">…or open this page from the CBM Disk Editor (Disk → Open in emulator).</p>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <p>Powered by <a href="https://emulatorjs.org/">EmulatorJS</a> (VICE x64sc core). Source: <a href="https://github.com/Nico-van-der-Zijden/c-64-vice-web">github.com/Nico-van-der-Zijden/c-64-vice-web</a></p>
+    </footer>
+  </main>
+  <script src="app.js" defer></script>
+</body>
+</html>

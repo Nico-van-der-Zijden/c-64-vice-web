@@ -1,27 +1,34 @@
 # C64 VICE — web
 
-[VICE](https://vice-emu.sourceforge.io/) (the Commodore 64 emulator) running in the browser via [EmulatorJS](https://emulatorjs.org/) (which packages the libretro `vice_x64sc` core as WebAssembly). Hosted as a single Astro static page, designed to be loaded standalone or driven from the [CBM Disk Editor](https://d64.sannic.nl/) over `postMessage`.
+[VICE](https://vice-emu.sourceforge.io/) (the Commodore 64 emulator) running in the browser via [EmulatorJS](https://emulatorjs.org/) (which packages the libretro `vice_x64sc` core as WebAssembly). A single static HTML page, designed to be loaded standalone or driven from the [CBM Disk Editor](https://d64.sannic.nl/) over `postMessage`.
 
 **Hosted at:** <https://c64.sannic.nl> (planned)
 
 ## Project layout
 
 ```
-src/
-  pages/index.astro     The single page — embeds EmulatorJS + postMessage receiver
-  layouts/Layout.astro  Shared HTML/CSS shell
-public/                 Static assets copied verbatim to dist/
-astro.config.mjs        Static build
+index.html    The page
+styles.css    Styles
+app.js        EmulatorJS boot + postMessage receiver
 ```
+
+No build step, no dependencies.
 
 ## Development
 
+Open `index.html` directly in a browser, or serve the folder with any static server:
+
 ```powershell
-npm install
-npm run dev     # http://localhost:4321
-npm run build   # static output → dist/
-npm run preview # serve dist/ for a final smoke test
+# Python (any version)
+python -m http.server 8000
+
+# Or with Node, no install
+npx serve .
 ```
+
+Then visit http://localhost:8000 (or whatever port the server picked).
+
+> A real HTTP origin is preferable to `file://` for testing the d64-editor integration end-to-end — some browsers restrict `postMessage` from `file://` windows.
 
 ## How it works
 
@@ -35,7 +42,7 @@ EmulatorJS does not expose a "swap disk at runtime" API in its public config, so
 
 ## Integration with the CBM Disk Editor
 
-The receiver in `src/pages/index.astro` listens for:
+The receiver in `app.js` listens for:
 
 ```js
 window.postMessage({
@@ -53,13 +60,9 @@ The CBM editor side will:
 3. Post `{ type: 'cbm-disk-editor:open-file', payload: { name, bytes } }`.
 4. Receive the `cbm-disk-editor:ack`.
 
-## Deploy (IIS)
+## Deploy
 
-1. `npm run build` on the build machine.
-2. Copy `dist/` to the IIS site root.
-3. `web.config` only needs a MIME entry for `.wasm` so IIS serves it as `application/wasm`. EmulatorJS runtime data is fetched from `cdn.emulatorjs.org`, so no extra MIME or CORS configuration is needed on the IIS side itself.
-
-A sample `web.config` will live in `docs/` once the first deploy is done.
+Copy the three files (`index.html`, `styles.css`, `app.js`) to any static host. That's the whole deploy.
 
 ## License
 
