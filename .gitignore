@@ -14,3 +14,7 @@ node_modules/
 dist/
 .astro/
 *.log
+
+# Local reference checkout of the upstream EmulatorJS repo, for grep/search
+# convenience only. We consume EmulatorJS at runtime from its CDN.
+EmulatorJS/
