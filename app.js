@@ -22,10 +22,13 @@ function bootEmulator(bytes, suggestedName) {
   window.EJS_gameName = suggestedName || 'disk';
   window.EJS_startOnLoaded = true;
   window.EJS_color = '#6c5eb5';
-  // Force "Direct Keyboard Input" on by default so keystrokes reach the C64
-  // immediately. Internal setting key is `keyboardInput`; this applies on
-  // every boot via changeSettingOption, overriding any prior UI toggle.
-  window.EJS_defaultOptions = { keyboardInput: 'enabled' };
+  // Force "Direct Keyboard Input" on and "Lock Mouse" off by default.
+  // These apply on every boot via changeSettingOption, overriding any prior
+  // UI toggle. Internal setting keys traced in EmulatorJS emulator.js.
+  window.EJS_defaultOptions = {
+    keyboardInput: 'enabled',
+    lockMouse: 'disabled',
+  };
 
   const s = document.createElement('script');
   s.src = EMULATORJS_DATA + 'loader.js';
