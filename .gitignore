@@ -1,0 +1,23 @@
+# Astro build + dev artefacts
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+npm-debug.log*
+*.log
+
+# Test coverage
+coverage/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local environment
+.env
+.env.local
+.env.*.local

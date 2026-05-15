@@ -1,0 +1,17 @@
+{
+  "name": "c64-vice-web",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Browser-hosted VICE C64 emulator (WASM) with postMessage receiver for the CBM Disk Editor.",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^6.3.3"
+  }
+}

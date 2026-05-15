@@ -1,0 +1,106 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="C64 VICE — browser emulator">
+  <main>
+    <header>
+      <h1>C64 VICE</h1>
+      <p class="tagline">VICE running in your browser via EmulatorJS. Drop a <code>.prg</code> or <code>.d64</code>, or send one from <a href="https://d64.sannic.nl/">the CBM Disk Editor</a>.</p>
+    </header>
+    <section id="stage">
+      <div id="emulator-frame">
+        <div id="game"></div>
+        <div id="placeholder">
+          <p>No disk loaded yet.</p>
+          <p><label class="file-pick">Pick a file…<input type="file" id="local-file" accept=".d64,.d71,.d81,.prg,.t64,.tap,.crt"></label></p>
+          <p class="hint">…or open this page from the CBM Disk Editor (Disk → Open in emulator).</p>
+        </div>
+      </div>
+    </section>
+    <footer>
+      <p>Powered by <a href="https://emulatorjs.org/">EmulatorJS</a> (VICE x64sc core). Source: <a href="https://github.com/Nico-van-der-Zijden/c-64-vice-web">github.com/Nico-van-der-Zijden/c-64-vice-web</a></p>
+    </footer>
+  </main>
+  <script>
+    const EMULATORJS_DATA = 'https://cdn.emulatorjs.org/stable/data/';
+    let booted = false;
+
+    function bootEmulator(bytes, suggestedName) {
+      if (booted) {
+        // EmulatorJS doesn't support swap-at-runtime through its public config.
+        // Easiest reliable path: full page reload with the new file in a session URL store.
+        // For now, refuse a second boot and let the user reload manually.
+        console.warn('[c64-vice] emulator already booted; ignoring second file', suggestedName);
+        return;
+      }
+      booted = true;
+      document.getElementById('placeholder')?.remove();
+
+      const blob = new Blob([bytes], { type: 'application/octet-stream' });
+      const blobUrl = URL.createObjectURL(blob);
+
+      // EmulatorJS reads these globals when loader.js runs.
+      window.EJS_player = '#game';
+      window.EJS_core = 'c64';
+      window.EJS_pathtodata = EMULATORJS_DATA;
+      window.EJS_gameUrl = blobUrl;
+      window.EJS_gameName = suggestedName || 'disk';
+      window.EJS_startOnLoaded = true;
+      window.EJS_color = '#6c5eb5';
+
+      const s = document.createElement('script');
+      s.src = EMULATORJS_DATA + 'loader.js';
+      s.async = true;
+      document.body.appendChild(s);
+    }
+
+    // Local file picker
+    document.getElementById('local-file')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      bootEmulator(bytes, file.name);
+    });
+
+    // postMessage receiver for the CBM Disk Editor
+    window.addEventListener('message', (event) => {
+      const msg = event.data;
+      if (!msg || msg.type !== 'cbm-disk-editor:open-file') return;
+      const { name, bytes } = msg.payload || {};
+      const data = bytes instanceof Uint8Array
+        ? bytes
+        : bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : null;
+      if (!data) return;
+      try {
+        event.source?.postMessage(
+          { type: 'cbm-disk-editor:ack', payload: { name, size: data.byteLength } },
+          { targetOrigin: event.origin },
+        );
+      } catch {}
+      bootEmulator(data, name);
+    });
+
+    // Announce readiness so the opener can post the file once we're listening.
+    try {
+      window.opener?.postMessage(
+        { type: 'cbm-disk-editor:ready' },
+        '*',
+      );
+    } catch {}
+  </script>
+  <style>
+    main { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
+    header h1 { margin: 0 0 8px; font-size: 28px; }
+    header .tagline { margin: 0 0 24px; color: var(--muted); }
+    #stage { display: flex; justify-content: center; }
+    #emulator-frame { position: relative; width: 100%; max-width: 800px; aspect-ratio: 4 / 3; background: #000; border: 1px solid #333; border-radius: 6px; overflow: hidden; }
+    #game { position: absolute; inset: 0; }
+    #placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); text-align: center; padding: 24px; }
+    #placeholder p { margin: 0; }
+    #placeholder .hint { font-size: 13px; }
+    .file-pick { display: inline-block; padding: 6px 14px; border: 1px solid var(--accent); border-radius: 4px; cursor: pointer; color: var(--fg); }
+    .file-pick input { display: none; }
+    footer { margin-top: 24px; color: var(--muted); font-size: 13px; text-align: center; }
+    code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; background: #222; padding: 2px 6px; border-radius: 3px; color: var(--fg); }
+  </style>
+</Layout>

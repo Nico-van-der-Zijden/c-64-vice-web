@@ -1,0 +1,29 @@
+---
+interface Props {
+  title?: string;
+}
+const { title = 'C64 VICE' } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="VICE Commodore 64 emulator running in the browser via WebAssembly. Receives disk and PRG files from the CBM Disk Editor." />
+    <title>{title}</title>
+    <style is:global>
+      :root {
+        --bg: #1a1a2e;
+        --fg: #e6e6f0;
+        --muted: #888;
+        --accent: #6c5eb5;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: ui-sans-serif, system-ui, sans-serif; line-height: 1.5; }
+      a { color: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
